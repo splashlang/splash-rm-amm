@@ -1,0 +1,46 @@
++---------------------------------------------------------------------------------
+|    description:: C_second_order class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Abstract parent of classes defining second order constraints.
+|
+abstract class C_second_order
+
+feature_group ("access")
+
+    |
+    | Members of this second order constrainer. Normally redefined in descendants.
+    |
+    prop members : List<Archetype_constraint> ;
+
+feature_group ("comparison")
+
+    |
+    | True if constraints represented by this node, ignoring any sub-parts, are narrower or the
+    | same as other. Typically used during validation of specialised archetype nodes.
+    |
+    | .Parameters +
+    | `rmcc`:: Rm conformance checker agent - a lambda (i.e. function object) that can compute
+    |          conformance of type-names within the Reference Model on which the current archetype
+    |          is based. The signature provides two arguments representing respectively, the
+    |          `rm_type_name` of the current node and the `rm_type_name` of the node being
+    |          redefined in a specialisation parent archetype.
+    |
+    abstract func c_conforms_to (other : C_second_order, rmcc: (String, String) -> Boolean) : Boolean ;
+
+    |
+    | True if constraints represented by this node contain no further redefinitions with respect
+    | to the node other. Typically used to test if an inherited node locally contains any
+    | constraints.
+    |
+    abstract func c_congruent_to (other : C_second_order) : Boolean ;
+
+end

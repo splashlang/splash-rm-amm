@@ -1,0 +1,30 @@
++---------------------------------------------------------------------------------
+|    description:: Rm_attribute_visibility class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Definition of visibility of an Rm attribute within a larger archetype structure.
+|
+class Rm_attribute_visibility
+
+feature_group ("access")
+
+    |
+    | Visibility setting of a non-archetyped Rm attribute (Rm attributes that are constrained or
+    | within the archetyped structure are visible by default).
+    |
+    prop visibility :? Visibility_type ;
+
+    |
+    | Optional alias for the attribute referenced by the path.
+    |
+    prop alias :? Terminology_code ;
+
+end

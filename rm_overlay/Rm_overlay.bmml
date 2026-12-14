@@ -1,0 +1,29 @@
++---------------------------------------------------------------------------------
+|    description:: Rm_overlay class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Container object for archetype statements relating to Rm attributes, which may be directly
+| on objects constrained within the archetype, or at deeper non-constrained Rm paths from an
+| object or the root.
+|
+class Rm_overlay
+
+feature_group ("access")
+
+    |
+    | Optional structure in which visibility and aliasing of reference model elements can be
+    | specified. Key is path to an Rm attribute, which is typically formed from a path to an
+    | archetyped node concatenated with a further pure Rm attribute path; may also refer to a
+    | non-archetyped attribute.
+    |
+    prop rm_visibility : Map<String,Rm_attribute_visibility> ;
+
+end

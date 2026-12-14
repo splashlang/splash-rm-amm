@@ -1,0 +1,103 @@
++---------------------------------------------------------------------------------
+|    description:: C_primitive_object class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Parent of types representing constraints on primitive types.
+|
+| Instances of this type represented in Adl inline form, the `node_id` attribute will have
+| the special value `Primitive_node_id`; otherwise it will have the node id read during
+| parsing.
+|
+abstract class C_primitive_object
+    is_a C_defined_object
+
+feature_group ("access")
+
+    |
+    | Value to be assumed if none sent in data.
+    |
+    prop assumed_value :? Any ;
+
+    |
+    | Constraint represented by this object; redefine in descendants.
+    |
+    prop constraint : Any ;
+
+    |
+    | Generate name of native type that is constrained by this `C_xxx` type. For most types, it
+    | is the `C_xxx` typename without the `C`, i.e. `Xxx`. E.g. `C_integer` -> `Integer`. For
+    | the date/time types the mapping is different.
+    |
+    func constrained_typename : String ;
+
+feature_group ("status")
+
+    |
+    | True if this object represents a constraint on an enumerated type from the reference
+    | model, where the latter is assumed to be based on a primitive type, generally Integer or
+    | String.
+    |
+    prop is_enumerated_type_constraint :? Boolean ;
+
+    |
+    | True if there is an assumed value.
+    |
+    func has_assumed_value : Boolean ;
+
+feature_group ("comparison")
+
+    |
+    | True if constraints represented by this node, ignoring any sub-parts, are narrower or the
+    | same as other. Typically used during validation of specialised archetype nodes.
+    |
+    | Parameters
+    |   `rmcc`:: Reference Model conformance checker lambda.
+    |
+    func c_conforms_to (other : C_primitive_object, rmcc: (String, String) -> Boolean) : Boolean
+        do
+            Result := super (other, rmcc) ∧ c_value_conforms_to (other);
+        ;
+
+    |
+    | True if this node expresses a value constraint that conforms to that of `other`. Effected
+    | in descendants.
+    |
+    abstract func c_value_conforms_to (other : C_primitive_object) : Boolean ;
+
+    |
+    | True if constraints represented by this node contain no further redefinitions with respect
+    | to the node `other`, with the exception of `node_id` redefinition in `C_object` nodes.
+    |
+    | Typically used to test if an inherited node locally contains any constraints.
+    |
+    func c_congruent_to (other : C_primitive_object) : Boolean
+        do
+            Result := constrained_typename.is_equal (other.constrained_typename) ∧
+            				c_value_congruent_to (other);
+        ;
+
+    |
+    | True if this node expresses the same value constraint as `other`. Effected in descendants.
+    |
+    abstract func c_value_congruent_to (other : C_primitive_object) : Boolean ;
+
+feature_group ("validation")
+
+    |
+    | True if a_value is valid with respect to constraint expressed in concrete instance of this
+    | type.
+    |
+    abstract func valid_value (a_value : Any) : Boolean ;
+
+invariant
+    inv_valid_assumed_value: valid_value (assumed_value);
+
+end

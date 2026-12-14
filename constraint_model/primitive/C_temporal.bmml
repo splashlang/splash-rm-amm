@@ -1,0 +1,90 @@
++---------------------------------------------------------------------------------
+|    description:: C_temporal class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Purpose Abstract parent of `C_ordered` types whose base type is an Iso date/time type.
+|
+abstract class C_temporal<T: Temporal>
+    is_a C_ordered<T>
+
+feature_group ("access")
+
+    |
+    | Optional alternative constraint in the form of a pattern based on Iso8601. See descendants
+    | for details.
+    |
+    prop pattern_constraint :? String ;
+
+feature_group ("validation")
+
+    |
+    | True if a_value is valid with respect to constraint expressed in concrete instance of this
+    | type.
+    |
+    func valid_value (a_value : T) : Boolean
+        do
+            Result :=
+                when
+                =====================================
+                ¬pattern_constraint.is_empty -> True,        || FIXME: check against patterns
+                -------------------------------------
+                *                ->  super (a_value)
+                =====================================
+                ;
+        ;
+
+    |
+    | True if `a_pattern` is a valid constraint. Define in concrete descendants.
+    |
+    func valid_pattern_constraint (a_pattern : String) : Boolean ;
+
+    |
+    | Return True if `a_pattern` can be replaced by `an_other_pattern` in a specialised
+    | constraint. Define in concrete subtypes.
+    |
+    func valid_pattern_constraint_replacement (a_pattern : String, an_other_pattern : String) : Boolean ;
+
+feature_group ("status")
+
+    |
+    | True if any value (i.e. instance) of the reference model type would be allowed. Redefined
+    | in descendants.
+    |
+    func any_allowed : Boolean
+        do
+            Result := super ∧ pattern_constraint.is_empty;
+        post_cond
+            result_valid: Result = super ∧ pattern_constraint.is_empty;
+        ;
+
+feature_group ("comparison")
+
+    |
+    | True if `precursor()` or else `other.pattern_constraint` is empty, or else
+    | `pattern_constraint` is a valid (narrower) replacement for `other.pattern_constraint`.
+    |
+    func c_value_conforms_to (other : C_temporal<T>) : Boolean
+        do
+            Result := super (other) ∧ other.pattern_constraint.is_empty ∨
+                ¬ pattern_constraint.is_empty ∧
+                valid_pattern_constraint_replacement (pattern_constraint, other.pattern_constraint);
+        ;
+
+    |
+    | True if `precursor (other)` and `pattern_constraint_ ~ _other.pattern_constraint`, i.e.
+    | either both `Void` or else both non-`Void` and identical.
+    |
+    func c_value_congruent_to (other : C_temporal<T>) : Boolean
+		do
+			Result := super (other) ∧ pattern_constraint = other.pattern_constraint ;
+        ;
+
+end

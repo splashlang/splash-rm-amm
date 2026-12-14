@@ -1,0 +1,94 @@
++---------------------------------------------------------------------------------
+|    description:: C_ordered class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Abstract parent of primitive constrainer classes based on `Ordered` base types, i.e. types
+| like `Integer`, `Real`, and the Date/Time types. The model constraint is a List of
+| Intervals, which may include point Intervals, and acts as a efficient and formally
+| tractable representation of any number of point values and/or contiguous intervals of an
+| ordered value domain.
+|
+| In its simplest form, the constraint accessor returns just a single point `Interval<T>`
+| object, representing a single value.
+|
+| The next simplest form is a single proper `Interval <T>` (i.e. normal two-sided or half-
+| open interval). The most complex form is a list of any combination of point and proper
+| intervals.
+|
+abstract class C_ordered<T: Comparable>
+    is_a C_primitive_object
+
+feature_group ("access")
+
+    |
+    | Constraint in the form of a List of Intervals of the parameter type T. Concrete types
+    | generated in descendants via template binding.
+    |
+    prop constraint : List<Interval<T>> ;
+
+    |
+    | Default value set in a template, and present in an operational template. Generally limited
+    | to leaf and near-leaf nodes.
+    |
+    prop default_value : T ;
+
+    |
+    | Value to be assumed if none sent in data.
+    |
+    prop assumed_value : T ;
+
+feature_group ("status")
+
+    |
+    | True if any value (i.e. instance) of the reference model type would be allowed. Redefined
+    | in descendants.
+    |
+    func any_allowed : Boolean
+        post_cond
+            result_valid: Result = constraint.is_empty;
+        ;
+
+feature_group ("validation")
+
+    |
+    | True if a_value is valid with respect to constraint expressed in concrete instance of this
+    | type.
+    |
+    func valid_value (a_value : T) : Boolean
+        do
+            Result := any_allowed ∨ ∃ ivl : constraint ¦ ivl.has(a_value);
+        ;
+
+feature_group ("comparison")
+
+    |
+    | True if `other.any_allowed` or else for every constraint in the `constraint` list
+    | there is a constraint in `other.constraint` that contains it.
+    |
+    func c_value_conforms_to (other : C_ordered<T>) : Boolean
+        do
+            Result := other.any_allowed ∨
+                ∀ ivl : constraint ¦
+                    ∃ other_ivl : other.constraint ¦ other_ivl.contains (ivl)
+                ;
+        ;
+
+    |
+    | True if the items in `constraint` are equal in number and identical pair-wise with those
+    | in `other.constraint`.
+    |
+    func c_value_congruent_to (other : C_ordered<T>) : Boolean
+        do
+            Result := constraint.count = other.constraint.count ∧
+                ∀ p : constraint.zip (other.constraint) ¦ p.first.is_equal (p.second) ;
+        ;
+
+end

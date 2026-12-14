@@ -1,0 +1,41 @@
++---------------------------------------------------------------------------------
+|    description:: C_complex_object class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Constraint on complex objects, i.e. any object that consists of other object constraints.
+|
+class C_complex_object
+    is_a C_defined_object
+
+feature_group ("access")
+
+    |
+    | List of constraints on attributes of the reference model type represented by this object.
+    |
+    prop attributes :? List<C_attribute> ;
+
+    |
+    | List of attribute tuple constraints under this object constraint, if any.
+    |
+    prop attribute_tuples :? List<C_attribute_tuple> ;
+
+feature_group ("status")
+
+    |
+    | True if any value (i.e. instance) of the reference model type would be allowed. Redefined
+    | in descendants.
+    |
+    func any_allowed : Boolean
+        post_cond
+            result_valid: Result = attributes.is_empty ∧ ¬is_prohibited;
+        ;
+
+end

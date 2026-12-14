@@ -1,0 +1,91 @@
++---------------------------------------------------------------------------------
+|    description:: C_date_time class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Constraint on instances representing date/times, i.e. instants in time.
+|
+| There is no validity flag for `year`, since it must always be by definition mandatory in
+| order to have a sensible date/time at all. Syntax expressions of instances of this class
+| include `"Yyyy-Mm-Ddt??:??:??"` (date/time with optional time) and `"Yyyy-Mmddthh:Mm:xx"`
+| (date/time, seconds not allowed).
+|
+class C_date_time
+    is_a C_temporal<Date_time>
+
+feature_group ("access")
+
+    |
+    | Formal constraint on the assumed primitive `Date_time` type, in the form of one or
+    | more `Interval<Date_time>`.
+    |
+    | For a pattern constraint or no constraint, use an empty list.
+    |
+    prop constraint :? List<Interval<Date_time>> ;
+
+    |
+    | Default value set in a template, and present in an operational template. Generally limited
+    | to leaf and near-leaf nodes.
+    |
+    prop default_value :? Date_time ;
+
+    |
+    | Value to be assumed if none sent in data.
+    |
+    prop assumed_value :? Date_time ;
+
+    |
+    | Validity of month in constrained date.
+    |
+    func month_validity : Validity_kind ;
+
+    |
+    | Validity of day in constrained date.
+    |
+    func day_validity : Validity_kind ;
+
+    |
+    | Validity of minute in constrained time.
+    |
+    func minute_validity : Validity_kind ;
+
+    |
+    | Validity of second in constrained time.
+    |
+    func second_validity : Validity_kind ;
+
+    |
+    | Validity of millisecond in constrained time.
+    |
+    func millisecond_validity : Validity_kind ;
+
+    |
+    | Validity of timezone in constrained date/time.
+    |
+    func timezone_validity : Validity_kind ;
+
+feature_group ("validation")
+
+    |
+    | Return `valid_iso8601_date_time_constraint_pattern (a_pattern)`
+    |
+    func valid_pattern_constraint (a_pattern : String) : Boolean ;
+
+    |
+    | Return `valid_date_time_constraint_replacements.has(an_other_pattern.as_upper) and then
+    | valid_date_time_constraint_replacements.item (an_other_pattern.as_upper).has
+    | (a_pattern.as_upper)`.
+    |
+    func valid_pattern_constraint_replacement (a_pattern : String, an_other_pattern : String) : Boolean ;
+
+invariant
+    pattern_validity: ∃pattern_constraint ⇒ C_temporal_definitions.valid_iso8601_date_time_constraint_pattern (pattern_constraint);
+
+end

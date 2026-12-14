@@ -1,0 +1,48 @@
++---------------------------------------------------------------------------------
+|    description:: Archetype_slot class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Constraint describing a 'slot' where another archetype can occur.
+|
+class Archetype_slot
+    is_a C_object
+
+feature_group ("access")
+
+    |
+    | List of constraints defining other archetypes that could be included at this point.
+    | Represented as an `Assertion` containing an expression of the form `Expr_archetype_ref
+    | matches Expr_archetype_id_constraint`.
+    |
+    prop includes :? List<Bmm_assertion> ;
+
+    |
+    | List of constraints defining other archetypes that cannot be included at this point.
+    | Represented as an `Assertion` containing an expression of the form `Expr_archetype_ref
+    | matches Expr_archetype_id_constraint`.
+    |
+    prop excludes :? List<Bmm_assertion> ;
+
+feature_group ("status")
+
+    |
+    | True if this slot specification in this artefact is closed to further filling either in
+    | further specialisations or at runtime. Default value False, i.e. unless explicitly set, a
+    | slot remains open.
+    |
+    prop is_closed : Boolean ;
+
+    |
+    | True if no constraints stated, and slot is not closed.
+    |
+    func any_allowed : Boolean ;
+
+end

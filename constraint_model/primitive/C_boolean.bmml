@@ -1,0 +1,86 @@
++---------------------------------------------------------------------------------
+|    description:: C_boolean class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Constraint on instances of `Boolean`. Both attributes cannot be set to False, since this
+| would mean that the Boolean value being constrained cannot be `True` or `False`.
+|
+class C_boolean
+    is_a C_primitive_object
+
+feature_group ("access")
+
+    |
+    | Boolean constraint - a list of Boolean values.
+    |
+    prop constraint :? List<Boolean> ;
+
+    |
+    | Assumed Boolean value.
+    |
+    prop assumed_value :? Boolean ;
+
+    |
+    | Default Boolean value.
+    |
+    prop default_value :? Boolean ;
+
+    |
+    | Prototype Boolean value.
+    |
+    func prototype_value : Boolean ;
+
+feature_group ("status")
+
+    |
+    | True if any value (i.e. instance) of the reference model type would be allowed. Redefined
+    | in descendants.
+    |
+    func any_allowed : Boolean
+        post_cond
+            result_valid: Result = constraint.is_empty;
+        ;
+
+feature_group ("comparison")
+
+    |
+    | True if `other.any_allowed` or else every constraint in the `constraint` list exists
+    | in the `other.constraint`.
+    |
+    func c_value_conforms_to (other : C_boolean) : Boolean
+        do
+            Result := other.any_allowed ∨
+                constraint.count < other.constraint.count ∧
+                ∀ c : constraint ¦ other.constraint.has (c);
+        ;
+
+    |
+    | True if the items in `constraint` are equal in number and identical pair-wise with those
+    | in `other.constraint`.
+    |
+    func c_value_congruent_to (other : C_boolean) : Boolean
+        do
+            Result := constraint.count = other.constraint.count ∧
+                ∀ c : constraint ¦ other.constraint.has (c);
+        ;
+
+feature_group ("validation")
+
+    |
+    | True if a_value is valid with respect to constraint expressed in concrete instance of this
+    | type.
+    |
+    func valid_value (a_value : Boolean) : Boolean
+        do
+            Result := any_allowed ∨ constraint.has (a_value);
+        ;
+
+end

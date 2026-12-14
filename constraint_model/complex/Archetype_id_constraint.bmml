@@ -1,0 +1,25 @@
++---------------------------------------------------------------------------------
+|    description:: Archetype_id_constraint class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Constraint expression representing a regex constraint on an archetype identifier.
+|
+class Archetype_id_constraint
+
+feature_group ("access")
+
+    |
+    | Right hand side of the constraint expression, in the form of a `C_string`, i.e. string
+    | value constrainer.
+    |
+    prop constraint : C_string ;
+
+end

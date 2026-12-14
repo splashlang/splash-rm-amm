@@ -1,0 +1,144 @@
++---------------------------------------------------------------------------------
+|    description:: C_temporal_definitions class definition
+|    keywords::    openEHR Aom2 model
+|    author::      Thomas Beale <thomas.beale@ArsSemantica.com>
+|    support::     https://openehr.atlassian.net/issues/
+|    copyright::   Copyright (c) 2026- openEHR Foundation <http://www.openEHR.org>
+|    license::     Apache 2.0 <http://www.apache.org/licenses/License-2.0.html>
++---------------------------------------------------------------------------------
+
+import org.splashform:representation;
+
+|
+| Definitions related to `C_temporal` constraints.
+|
+class C_temporal_definitions
+
+feature_group ("values")
+
+    |
+    | List of allowed date constraints.
+    |
+    const Valid_date_constraint_patterns: List<String> = (
+        "Yyyy-Mm-Dd",       || full date required
+        "Yyyy-Mm-??",       || day optional
+        "Yyyy-Mm-Xx",       || day prohibited
+        "Yyyy-??-??",       || any partial or full date
+        "Yyyy-??-Xx",       || day prohibited, month optional
+        "Yyyy-Xx-Xx"        || year only
+    );
+
+    |
+    | List of allowed date constraint replacements e.g. in specialised archetype. Contains the values:
+    |
+    | An empty list value indicates no replacements possible.
+    |
+    const Valid_date_constraint_replacements: Map<String, List<String>> = {[
+        "Yyyy-Mm-Dd": (),
+        "Yyyy-Mm-??": ("Yyyy-Mm-Dd",
+                       "Yyyy-Mm-Xx"),
+        "Yyyy-Mm-Xx": (),
+        "Yyyy-??-??": ("Yyyy-Mm-??",
+                       "Yyyy-Mm-Dd",
+                       "Yyyy-Mm-Xx",
+                       "Yyyy-??-Xx",
+                       "Yyyy-Xx-Xx"),
+        "Yyyy-??-Xx": ("Yyyy-Mm-Xx",
+                      "Yyyy-Xx-Xx"),
+        "Yyyy-Xx-Xx": ()
+    ]};
+
+    |
+    | List of allowed time constraints.
+    |
+    const Valid_time_constraint_patterns: List<String> = (
+        "Hh:Mm:Ss",     || full time required
+        "Hh:Mm:??",     || seconds optional
+        "Hh:Mm:Xx",     || minutes required, seconds prohibited
+        "Hh:??:??",     || minutes and seconds optional
+        "Hh:??:Xx"      || minutes optional, seconds prohibited
+    ) ;
+
+    |
+    | List of allowed time constraint replacements e.g. in specialised archetype.
+    | An empty list value indicates no replacements possible.
+    |
+    const Valid_time_constraint_replacements: Map<String, List<String>> = {[
+        "Hh:Mm:Ss": (),
+        "Hh:Mm:??": ("Hh:Mm:Ss",
+                     "Hh:Mm:Xx"),
+        "Hh:Mm:Xx": (),
+        "Hh-??-??": ("Hh:Mm:??",
+                     "Hh:Mm:Ss",
+                     "Hh:Mm:Xx",
+                     "Hh:??:Xx"),
+        "Hh-??-Xx": ("Hh:Mm:Xx")
+    ]};
+
+    |
+    | List of allowed date/time constraints.
+    |
+    const Valid_date_time_constraint_patterns: List<String> = (
+        "Yyyy-Mm-Ddthh:Mm:Ss",  || full date/time required
+        "Yyyy-Mm-Ddthh:Mm:??",  || seconds optional
+        "Yyyy-Mm-Ddthh:Mm:Xx",  || seconds prohibited
+        "Yyyy-Mm-Ddthh:??:??",  || minutes and seconds optional
+        "Yyyy-Mm-Ddthh:??:Xx",  || minutes optional, seconds prohibited
+        "Yyyy-??-??T??:??:??"   || any date/time ok
+    );
+
+    |
+    | List of allowed date/time constraint replacements e.g. in specialised archetype.
+    | An empty list value indicates no replacements possible.
+    |
+    const Valid_date_time_constraint_replacements: Map<String, List<String>> = {[
+        "Yyyy-Mm-Ddthh:Mm:Ss": (),
+        "Yyyy-Mm-Ddthh:Mm:??": ("Yyyy-Mm-Ddthh:Mm:Ss",
+                                "Yyyy-Mm-Ddthh:Mm:Xx"),
+        "Yyyy-Mm-Ddthh:Mm:Xx": (),
+        "Yyyy-Mm-Ddthh:??:??": ("Yyyy-Mm-Ddthh:??:Xx",
+                                "Yyyy-Mm-Ddthh:Mm:Ss",
+                                "Yyyy-Mm-Ddthh:Mm:??",
+                                "Yyyy-Mm-Ddthh:Mm:Xx"),
+        "Yyyy-Mm-Ddthh:??:Xx": ("Yyyy-Mm-Ddthh:Mm:Xx"),
+        "Yyyy-??-??T??:??:??": ("Yyyy-Mm-Ddthh:Mm:Ss",
+                               "Yyyy-Mm-Ddthh:Mm:??",
+                                "Yyyy-Mm-Ddthh:Mm:Xx",
+                                "Yyyy-Mm-Ddthh:??:??",
+                                "Yyyy-Mm-Ddthh:??:Xx")
+    ]};
+
+feature_group ("access")
+
+    |
+    | True if Iso8601 duration string `other_dur` contains every character element in
+    | `a_dur`. For example: 'Pyd' (period with year and days only) conforms to 'Pymd', but
+    | doesn't conform to 'Py'.
+    |
+    func valid_duration_constraint_replacement (a_dur : String, other_dur : String) : Boolean ;
+
+    |
+    | True if string literal like `"yyyy-Mm-dd"` containing `"Xx"` or `"??"` in `Mm` or `dd`
+    | slots in pattern constraint is in `valid_date_constraint_patterns`.
+    |
+    func valid_iso8601_date_constraint_pattern (s : String) : Boolean ;
+
+    |
+    | True if string literal like `"hh:mm:ss[.ssss]"` containing `"Xx"` or `"??"` in `mm` or
+    | `ss` slots in pattern constraint is in `valid_time_constraint_patterns`.
+    |
+    func valid_iso8601_time_constraint_pattern (s : String) : Boolean ;
+
+    |
+    | True if string literal in form `"yyyy-Mm-dd hh:mm:ss[.ssss]"` containing `"Xx"` or `"??"`
+    | in variable slots in pattern constraint is in `valid_date_time_constraint_patterns`.
+    |
+    func valid_iso8601_date_time_constraint_pattern (s : String) : Boolean ;
+
+    |
+    | True if string in form P[Y][M][W][D][T[H][M][S]] is a valid Iso 8601 duration
+    | constraint pattern (openEHR allows W mixed in).
+    |
+    func valid_iso8601_duration_constraint_pattern (s : String) : Boolean ;
+
+end
