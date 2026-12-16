@@ -20,7 +20,7 @@ import org.splashform:representation;
 | including Xml schemas, APIs and Ui form definitions.
 |
 class Operational_template
-    is_a Authored_archetype
+    is_a Archetype_artefact
 
 feature_group ("access")
 
